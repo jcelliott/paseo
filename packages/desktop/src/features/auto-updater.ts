@@ -279,6 +279,16 @@ export function runElectronQuitAndInstall({
   });
 }
 
+/**
+ * Builds stamped with a `local` prerelease tag (`0.15.3-local.1`) come from a
+ * source checkout rather than the release pipeline. They never update
+ * themselves: the release feed would replace them with an unmodified build,
+ * and semver ranks the tagged version below the release it was made from.
+ */
+export function isLocalBuildVersion(version: string): boolean {
+  return /-local(\.|$)/.test(version);
+}
+
 class ElectronAppUpdateRuntime implements AppUpdateRuntime {
   private configured = false;
   private configuration: AppUpdateRuntimeConfiguration | null = null;
@@ -392,7 +402,7 @@ const appUpdatePacing = createAppUpdatePacing({
 
 const appUpdateService = createAppUpdateService({
   runtime: new ElectronAppUpdateRuntime(),
-  isPackaged: () => app.isPackaged,
+  isPackaged: () => app.isPackaged && !isLocalBuildVersion(app.getVersion()),
   now: () => Date.now(),
   bucket: async (version) => rolloutBucket(await getStagingUserId(), version),
   pacing: appUpdatePacing,

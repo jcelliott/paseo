@@ -49,6 +49,7 @@ vi.mock("electron", () => ({
   app: {
     // No userData path: update pacing has no state file here, so it paces nothing.
     getPath: vi.fn(),
+    getVersion: vi.fn(() => "1.0.0"),
     isPackaged: true,
   },
   autoUpdater: undefined,
@@ -81,6 +82,7 @@ import {
   checkForAppUpdate,
   createAppUpdateLifecycleLogger,
   downloadAndInstallUpdate,
+  isLocalBuildVersion,
   resolveStagingUserId,
   runElectronQuitAndInstall,
   shouldInstallAppUpdateOnQuit,
@@ -503,6 +505,16 @@ describe("shouldInstallAppUpdateOnQuit", () => {
     expect(shouldInstallAppUpdateOnQuit({ platform: "linux", isAppImage: false })).toBe(true);
     expect(shouldInstallAppUpdateOnQuit({ platform: "darwin", isAppImage: false })).toBe(true);
     expect(shouldInstallAppUpdateOnQuit({ platform: "win32", isAppImage: false })).toBe(true);
+  });
+});
+
+describe("isLocalBuildVersion", () => {
+  it("recognizes only the local prerelease tag", () => {
+    expect(isLocalBuildVersion("0.15.3-local.1")).toBe(true);
+    expect(isLocalBuildVersion("0.15.3-local")).toBe(true);
+    expect(isLocalBuildVersion("0.15.3")).toBe(false);
+    expect(isLocalBuildVersion("0.16.0-beta.1")).toBe(false);
+    expect(isLocalBuildVersion("0.15.3-localhost.1")).toBe(false);
   });
 });
 
