@@ -1423,18 +1423,29 @@ export function restoreWorkspaceLayout(
   };
 }
 
-export function getFocusedBrowserId(layout: WorkspaceLayout | null | undefined): string | null {
+/** The focused pane and its focused tab, or null when either is missing. */
+export function getFocusedTab(
+  layout: WorkspaceLayout | null | undefined,
+): { pane: SplitPane; tab: WorkspaceTab } | null {
   if (!layout) {
     return null;
   }
-  const focusedPane = findPaneById(layout.root, layout.focusedPaneId);
-  if (!focusedPane?.focusedTabId || focusedPane.hidden === true) {
+  const pane = findPaneById(layout.root, layout.focusedPaneId);
+  if (!pane?.focusedTabId) {
     return null;
   }
-  const focusedTab = collectAllTabs(layout.root).find(
-    (tab) => tab.tabId === focusedPane.focusedTabId,
+  const tab = collectAllTabs(layout.root).find(
+    (candidate) => candidate.tabId === pane.focusedTabId,
   );
-  return focusedTab?.target.kind === "browser" ? focusedTab.target.browserId : null;
+  return tab ? { pane, tab } : null;
+}
+
+export function getFocusedBrowserId(layout: WorkspaceLayout | null | undefined): string | null {
+  const focused = getFocusedTab(layout);
+  if (!focused || focused.pane.hidden === true) {
+    return null;
+  }
+  return focused.tab.target.kind === "browser" ? focused.tab.target.browserId : null;
 }
 
 export function createDefaultLayout(): WorkspaceLayout {
