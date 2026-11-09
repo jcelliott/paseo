@@ -1318,22 +1318,34 @@ export const DEFAULT_BINDINGS: readonly ParsedShortcutBinding[] =
 export type ShortcutOverrides = Record<string, string | null>;
 
 /** Keep number-group actions bound to all nine indices when recording a new modifier. */
-export function normalizeCapturedShortcutCombo(bindingId: string, combo: string): string {
-  const binding = DEFAULT_BINDINGS.find((candidate) => candidate.id === bindingId);
+export function normalizeCapturedShortcutCombo(
+  bindingId: string,
+  combo: string,
+  bindings: readonly ParsedShortcutBinding[] = DEFAULT_BINDINGS,
+): string {
+  const binding = bindings.find((candidate) => candidate.id === bindingId);
   if (binding?.payload?.type !== "index") return combo;
   return combo.replace(/(^|\+)[1-9]$/, "$1Digit");
 }
 
 /** Index navigation needs a final number; earlier combos may be any chord prefix. */
-export function isShortcutCaptureComplete(bindingId: string, combos: readonly string[]): boolean {
+export function isShortcutCaptureComplete(
+  bindingId: string,
+  combos: readonly string[],
+  bindings: readonly ParsedShortcutBinding[] = DEFAULT_BINDINGS,
+): boolean {
   const lastCombo = combos.at(-1);
   if (!lastCombo) return false;
-  const binding = DEFAULT_BINDINGS.find((candidate) => candidate.id === bindingId);
+  const binding = bindings.find((candidate) => candidate.id === bindingId);
   return binding?.payload?.type !== "index" || /(^|\+)(Digit|[1-9])$/.test(lastCombo);
 }
 
-export function buildEffectiveBindings(overrides: ShortcutOverrides): ParsedShortcutBinding[] {
-  return DEFAULT_BINDINGS.map(function (binding) {
+/** Applies overrides to `bindings`, which are the shipped defaults unless a caller adds its own. */
+export function buildEffectiveBindings(
+  overrides: ShortcutOverrides,
+  bindings: readonly ParsedShortcutBinding[] = DEFAULT_BINDINGS,
+): ParsedShortcutBinding[] {
+  return bindings.map(function (binding) {
     const override = overrides[binding.id];
     if (override === UNASSIGNED_COMBO) {
       return { ...binding, combo: "", parsedChord: [] };
@@ -1683,8 +1695,9 @@ export function resolveKeyboardShortcut(input: {
 export function getBindingIdForAction(
   actionId: string,
   platform: { isMac: boolean; usesDesktopBindings: boolean },
+  bindings: readonly ParsedShortcutBinding[] = DEFAULT_BINDINGS,
 ): string | null {
-  for (const binding of DEFAULT_BINDINGS) {
+  for (const binding of bindings) {
     if (binding.help?.id !== actionId) {
       continue;
     }
@@ -1748,13 +1761,14 @@ export function resolveShortcutKeysForAction(
   actionId: string,
   overrides: ShortcutOverrides,
   platform: { isMac: boolean; usesDesktopBindings: boolean },
+  bindings: readonly ParsedShortcutBinding[] = DEFAULT_BINDINGS,
 ): ShortcutKey[][] | null {
-  const bindingId = getBindingIdForAction(actionId, platform);
+  const bindingId = getBindingIdForAction(actionId, platform, bindings);
   if (bindingId === null) {
     return null;
   }
 
-  const defaultChord = getDefaultKeysForAction(actionId, platform);
+  const defaultChord = getDefaultKeysForAction(actionId, platform, bindings);
 
   const override = overrides[bindingId];
   if (override === UNASSIGNED_COMBO || override === "") {
