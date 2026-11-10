@@ -323,6 +323,24 @@ export interface PluginClientContext extends PluginCommandCapabilities, PluginCl
    * including changes the plugin causes itself. Stops when the plugin stops.
    */
   onLocationChange(listener: (location: PluginLocation) => void): PluginCleanup;
+  /**
+   * Adds a shortcut to Settings → Keyboard shortcuts under Plugins, where the user can rebind or
+   * unassign it. It fires anywhere except while the Command Center is open, so pick default keys
+   * that don't collide with typing.
+   */
+  addKeyboardShortcut(contribution: PluginKeyboardShortcutContribution<PluginText>): PluginCleanup;
+}
+
+export interface PluginKeyboardShortcutContribution<Text extends PluginText = string> {
+  /** Stable id. Rebindings are saved per plugin id and this id, on every host alike. */
+  id: string;
+  title: Text;
+  /**
+   * Keys in Paseo's combo syntax, such as `"Alt+["`, `"Cmd+Shift+["` or a chord `"Cmd+K Cmd+B"`;
+   * give `{ mac, other }` to differ by platform. Omit to ship the shortcut unassigned.
+   */
+  defaultKeys?: string | { mac: string; other: string };
+  onTrigger(): void;
 }
 
 export type PluginClientContribution = (client: PluginClientContext) => PluginCleanup;

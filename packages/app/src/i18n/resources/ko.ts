@@ -3082,6 +3082,7 @@ export const ko: TranslationResources = {
         tabsPanes: "탭 및 창",
         layout: "레이아웃",
         agentInput: "에이전트 입력",
+        plugins: "플러그인",
       },
       help: {
         openProject: "프로젝트 열기",

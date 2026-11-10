@@ -438,3 +438,23 @@ describe("routeKeyboardShortcut — unknown actions", () => {
     ).toEqual<ShortcutAction>({ kind: "none" });
   });
 });
+
+describe("routeKeyboardShortcut — plugin shortcuts", () => {
+  it("hands the binding to the plugin shortcut store", () => {
+    expect(
+      routeKeyboardShortcut(
+        { action: "plugin.shortcut", payload: { bindingId: "plugin:history:back" } },
+        makeCtx(),
+      ),
+    ).toEqual({
+      kind: "plugin-shortcut",
+      bindingId: "plugin:history:back",
+    } satisfies ShortcutAction);
+  });
+
+  it("does nothing without a binding", () => {
+    expect(routeKeyboardShortcut({ action: "plugin.shortcut", payload: null }, makeCtx())).toEqual({
+      kind: "none",
+    });
+  });
+});

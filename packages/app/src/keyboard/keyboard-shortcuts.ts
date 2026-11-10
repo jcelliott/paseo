@@ -43,14 +43,21 @@ export interface KeyboardShortcutMatch {
 export interface KeyboardShortcutHelpRow {
   id: string;
   label: string;
-  labelKey: string;
+  /** Translation key for `label`; absent for plugin rows, whose label is already resolved. */
+  labelKey?: string;
   /** The keys that actually fire this action, or `null` when it has none. */
   chord: ShortcutKey[][] | null;
   note?: string;
   noteKey?: string;
 }
 
-export type ShortcutSectionId = "general" | "workspaces" | "tabs-panes" | "layout" | "agent-input";
+export type ShortcutSectionId =
+  | "general"
+  | "workspaces"
+  | "tabs-panes"
+  | "layout"
+  | "agent-input"
+  | "plugins";
 
 export interface KeyboardShortcutHelpSection {
   id: ShortcutSectionId;
@@ -84,7 +91,8 @@ interface ShortcutWhen {
 type ShortcutPayloadDef =
   | { type: "index" }
   | { type: "delta"; delta: 1 | -1 }
-  | { type: "message-input"; kind: MessageInputKeyboardActionKind };
+  | { type: "message-input"; kind: MessageInputKeyboardActionKind }
+  | { type: "plugin"; bindingId: string };
 
 interface ShortcutHelp {
   id: string;
@@ -132,6 +140,7 @@ const SHORTCUT_HELP_SECTION_ORDER: readonly ShortcutSectionId[] = [
   "tabs-panes",
   "layout",
   "agent-input",
+  "plugins",
 ];
 
 const SHORTCUT_HELP_SECTION_TITLES: Record<ShortcutSectionId, string> = {
@@ -140,6 +149,7 @@ const SHORTCUT_HELP_SECTION_TITLES: Record<ShortcutSectionId, string> = {
   "tabs-panes": "Tabs & Panes",
   layout: "Layout",
   "agent-input": "Agent Input",
+  plugins: "Plugins",
 };
 
 const SHORTCUT_HELP_SECTION_LABEL_KEYS: Record<ShortcutSectionId, string> = {
@@ -148,6 +158,7 @@ const SHORTCUT_HELP_SECTION_LABEL_KEYS: Record<ShortcutSectionId, string> = {
   "tabs-panes": "settings.shortcuts.sections.tabsPanes",
   layout: "settings.shortcuts.sections.layout",
   "agent-input": "settings.shortcuts.sections.agentInput",
+  plugins: "settings.shortcuts.sections.plugins",
 };
 
 // Rows render in this order rather than in binding-definition order, so the shortcut someone opens
@@ -205,6 +216,8 @@ export const SHORTCUT_HELP_ROW_ORDER: Record<ShortcutSectionId, readonly string[
     "agent-interrupt",
     "voice-mute-toggle",
   ],
+  // Plugin shortcuts register at runtime and keep their registration order.
+  plugins: [],
 };
 
 const SHORTCUT_HELP_LABEL_KEYS: Record<string, string> = {
@@ -1498,6 +1511,8 @@ function resolvePayload(
       return { delta: def.delta };
     case "message-input":
       return { kind: def.kind };
+    case "plugin":
+      return { bindingId: def.bindingId };
     default:
       throw new Error("unreachable");
   }
@@ -1864,7 +1879,9 @@ export function buildKeyboardShortcutHelpSections(
     rows.push({
       id: help.id,
       label: help.label,
-      labelKey: SHORTCUT_HELP_LABEL_KEYS[help.id] ?? help.label,
+      ...(help.section === "plugins"
+        ? {}
+        : { labelKey: SHORTCUT_HELP_LABEL_KEYS[help.id] ?? help.label }),
       chord: displayChordForBinding(binding),
       ...(help.note ? { note: help.note } : {}),
       ...(SHORTCUT_HELP_NOTE_KEYS[help.id] ? { noteKey: SHORTCUT_HELP_NOTE_KEYS[help.id] } : {}),

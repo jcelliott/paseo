@@ -3095,6 +3095,7 @@ export const ja: TranslationResources = {
         tabsPanes: "タブ＆ペイン",
         layout: "レイアウト",
         agentInput: "エージェント入力",
+        plugins: "プラグイン",
       },
       help: {
         openProject: "プロジェクトを開く",

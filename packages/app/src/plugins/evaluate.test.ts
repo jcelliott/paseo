@@ -39,6 +39,36 @@ function bundle(body: string): string {
 }
 
 describe("evaluatePluginClientBundle", () => {
+  it("validates keyboard shortcuts and releases them when the plugin stops", async () => {
+    const added: unknown[] = [];
+    let live = 0;
+    const plugin = runPluginClientBundle(
+      { serverId: "test-host", pluginId: "shortcuts" },
+      bundle(`plugin.addKeyboardShortcut({ id: " back ", title: "Back", onTrigger() {} })`),
+      {
+        ...runtime,
+        addKeyboardShortcut: (contribution) => {
+          added.push(contribution.id);
+          live++;
+          return () => {
+            live--;
+          };
+        },
+      },
+    );
+    expect(added).toEqual(["back"]);
+    expect(live).toBe(1);
+    await plugin.cleanup();
+    expect(live).toBe(0);
+    expect(() =>
+      runPluginClientBundle(
+        { serverId: "test-host", pluginId: "bad-shortcut" },
+        bundle(`plugin.addKeyboardShortcut({ id: "back", title: "Back" })`),
+        runtime,
+      ),
+    ).toThrow("needs onTrigger");
+  });
+
   it("stops location listeners when the plugin stops, and rejects new ones", async () => {
     let subscribed = 0;
     const plugin = runPluginClientBundle(

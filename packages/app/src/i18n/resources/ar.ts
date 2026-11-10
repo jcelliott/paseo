@@ -3104,6 +3104,7 @@ export const ar: TranslationResources = {
         tabsPanes: "علامات التبويب والأجزاء",
         layout: "التخطيط",
         agentInput: "إدخال Agent",
+        plugins: "Plugins",
       },
       help: {
         openProject: "مشروع مفتوح",

@@ -184,6 +184,7 @@ function harness() {
         navigation: { openAgent() {}, openWorkspace() {} },
         getLocation: () => ({ pathname: "", serverId: null, workspaceId: null, tab: null }),
         onLocationChange: () => () => {},
+        addKeyboardShortcut: () => () => {},
       };
     },
   });
@@ -741,6 +742,7 @@ function approvalHarness(initial?: Record<string, Record<string, "approved" | "d
         navigation: { openAgent() {}, openWorkspace() {} },
         getLocation: () => ({ pathname: "", serverId: null, workspaceId: null, tab: null }),
         onLocationChange: () => () => {},
+        addKeyboardShortcut: () => () => {},
       };
     },
   });

@@ -14,8 +14,10 @@ import { useKeyboardActionDispatcher } from "@/keyboard/keyboard-action-dispatch
 import {
   type ChordState,
   buildEffectiveBindings,
+  DEFAULT_BINDINGS,
   getWorkspaceIndexJumpModifierKey,
 } from "@/keyboard/keyboard-shortcuts";
+import { pluginShortcutStore, usePluginShortcutBindings } from "@/plugins/keyboard-shortcuts";
 import { shouldPublishBrowserShortcutPolicy } from "@/keyboard/internal/sources/electron-browser";
 import type { KeyboardShortcutPayload } from "@/keyboard/actions";
 import {
@@ -56,7 +58,11 @@ export function useKeyboardShortcuts({
   const router = useRouter();
   const resetModifiers = useKeyboardShortcutsStore((s) => s.resetModifiers);
   const { overrides } = useKeyboardShortcutOverrides();
-  const bindings = useMemo(() => buildEffectiveBindings(overrides), [overrides]);
+  const pluginBindings = usePluginShortcutBindings();
+  const bindings = useMemo(
+    () => buildEffectiveBindings(overrides, [...DEFAULT_BINDINGS, ...pluginBindings]),
+    [overrides, pluginBindings],
+  );
   const isMac = getShortcutOs() === "mac";
   const openProjectPickerAction = useOpenAddProject();
   const activeWorkspaceSelection = useActiveWorkspaceSelection();
@@ -159,6 +165,8 @@ export function useKeyboardShortcuts({
       case "shortcuts-dialog-toggle":
         useKeyboardShortcutsStore.getState().setShortcutsDialogOpen(action.nextOpen);
         return true;
+      case "plugin-shortcut":
+        return pluginShortcutStore.trigger(action.bindingId);
     }
   };
 

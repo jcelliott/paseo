@@ -3219,6 +3219,7 @@ export const en = {
         tabsPanes: "Tabs & Panes",
         layout: "Layout",
         agentInput: "Agent Input",
+        plugins: "Plugins",
       },
       help: {
         openProject: "Open project",

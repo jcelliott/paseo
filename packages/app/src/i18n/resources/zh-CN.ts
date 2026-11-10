@@ -3033,6 +3033,7 @@ export const zhCN: TranslationResources = {
         tabsPanes: "标签和窗格",
         layout: "布局",
         agentInput: "Agent 输入",
+        plugins: "插件",
       },
       help: {
         openProject: "打开项目",

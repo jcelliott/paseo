@@ -8,10 +8,12 @@ import { Shortcut } from "@/components/ui/shortcut";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { getShortcutOs } from "@/utils/shortcut-platform";
 import {
+  DEFAULT_BINDINGS,
   buildEffectiveBindings,
   buildKeyboardShortcutHelpSections,
 } from "@/keyboard/keyboard-shortcuts";
 import { filterShortcutHelpSections } from "@/keyboard/shortcut-help-search";
+import { usePluginShortcutBindings } from "@/plugins/keyboard-shortcuts";
 import { useKeyboardShortcutOverrides } from "@/hooks/use-keyboard-shortcut-overrides";
 
 const SNAP_POINTS: string[] = ["70%", "92%"];
@@ -27,7 +29,11 @@ export function KeyboardShortcutsDialog() {
   const { overrides } = useKeyboardShortcutOverrides();
   // Effective bindings, so a shortcut the user unassigned lists no keys here
   // instead of advertising a default that no longer fires.
-  const bindings = useMemo(() => buildEffectiveBindings(overrides), [overrides]);
+  const pluginBindings = usePluginShortcutBindings();
+  const bindings = useMemo(
+    () => buildEffectiveBindings(overrides, [...DEFAULT_BINDINGS, ...pluginBindings]),
+    [overrides, pluginBindings],
+  );
   const sections = useMemo(
     () => buildKeyboardShortcutHelpSections({ isMac, usesDesktopBindings }, bindings),
     [bindings, isMac],
@@ -71,7 +77,9 @@ export function KeyboardShortcutsDialog() {
               {section.rows.map((row) => (
                 <View key={row.id} style={styles.row} testID={`shortcut-help-row-${row.id}`}>
                   <View style={styles.rowText}>
-                    <Text style={styles.rowLabel}>{t(row.labelKey)}</Text>
+                    <Text style={styles.rowLabel}>
+                      {row.labelKey ? t(row.labelKey) : row.label}
+                    </Text>
                     {row.note ? (
                       <Text style={styles.rowNote}>{row.noteKey ? t(row.noteKey) : row.note}</Text>
                     ) : null}

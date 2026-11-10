@@ -3116,6 +3116,7 @@ export const ptBR: TranslationResources = {
         tabsPanes: "Abas e painéis",
         layout: "Layout",
         agentInput: "Entrada do agente",
+        plugins: "Plugins",
       },
       help: {
         openProject: "Abrir projeto",

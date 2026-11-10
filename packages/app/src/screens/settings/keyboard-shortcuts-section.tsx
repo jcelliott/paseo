@@ -23,6 +23,7 @@ import { Shortcut } from "@/components/ui/shortcut";
 import { useKeyboardShortcutOverrides } from "@/hooks/use-keyboard-shortcut-overrides";
 import {
   buildKeyboardShortcutHelpSections,
+  DEFAULT_BINDINGS,
   getBindingIdForAction,
   normalizeCapturedShortcutCombo,
   isShortcutCaptureComplete,
@@ -37,6 +38,7 @@ import {
 } from "@/keyboard/shortcut-string";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
+import { usePluginShortcutBindings } from "@/plugins/keyboard-shortcuts";
 import { getShortcutOs } from "@/utils/shortcut-platform";
 import { getDesktopHost } from "@/desktop/host";
 
@@ -198,7 +200,9 @@ function ShortcutActionsMenu({
         hitSlop={8}
         style={triggerStyle}
         accessibilityRole="button"
-        accessibilityLabel={t("settings.shortcuts.actions.menu", { name: t(row.labelKey) })}
+        accessibilityLabel={t("settings.shortcuts.actions.menu", {
+          name: row.labelKey ? t(row.labelKey) : row.label,
+        })}
         testID={`shortcut-actions-${row.id}`}
       >
         {({ hovered, open }) => (
@@ -285,7 +289,7 @@ function ShortcutRow({
 
   return (
     <View style={rowStyle}>
-      <Text style={styles.rowLabel}>{t(row.labelKey)}</Text>
+      <Text style={styles.rowLabel}>{row.labelKey ? t(row.labelKey) : row.label}</Text>
       <View style={styles.rowActions}>
         <View style={styles.rowKeys}>
           <ShortcutRowKeys
@@ -346,7 +350,9 @@ export function KeyboardShortcutsSection() {
 
   const isFocused = useIsFocused();
   const isMac = getShortcutOs() === "mac";
-  const sections = buildKeyboardShortcutHelpSections({ isMac, usesDesktopBindings });
+  const pluginBindings = usePluginShortcutBindings();
+  const bindings = useMemo(() => [...DEFAULT_BINDINGS, ...pluginBindings], [pluginBindings]);
+  const sections = buildKeyboardShortcutHelpSections({ isMac, usesDesktopBindings }, bindings);
 
   const cancelCapture = useCallback(() => {
     setCapturedCombos([]);
@@ -453,13 +459,18 @@ export function KeyboardShortcutsSection() {
             <View style={settingsStyles.card}>
               {section.rows.map(function (row, index) {
                 const platform = { isMac, usesDesktopBindings };
-                const bindingId = getBindingIdForAction(row.id, platform);
-                const displayChord = resolveShortcutKeysForAction(row.id, overrides, platform);
+                const bindingId = getBindingIdForAction(row.id, platform, bindings);
+                const displayChord = resolveShortcutKeysForAction(
+                  row.id,
+                  overrides,
+                  platform,
+                  bindings,
+                );
                 // `in`, not a truthiness check: an unassigned shortcut stores
                 // null, and Reset has to stay available to undo it.
                 const hasOverride = bindingId !== null && bindingId in overrides;
                 // A binding authored with `combo: ""` has nothing to reset to.
-                const hasDefault = getDefaultKeysForAction(row.id, platform) !== null;
+                const hasDefault = getDefaultKeysForAction(row.id, platform, bindings) !== null;
 
                 return (
                   <View key={row.id}>

@@ -75,6 +75,7 @@ function registry(
         navigation: { openAgent() {}, openWorkspace() {} },
         getLocation: () => ({ pathname: "", serverId: null, workspaceId: null, tab: null }),
         onLocationChange: () => () => {},
+        addKeyboardShortcut: () => () => {},
       };
     },
   });

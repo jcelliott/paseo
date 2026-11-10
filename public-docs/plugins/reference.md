@@ -1126,6 +1126,23 @@ export default function contribute(client: PluginClientContext) {
 
 Older apps don't provide these members. Check `typeof client.onLocationChange === "function"` before using them.
 
+## Keyboard shortcuts
+
+`client.addKeyboardShortcut({ id, title, defaultKeys, onTrigger })` adds a row under Plugins in Settings → Keyboard shortcuts and in the shortcuts dialog, where the user can rebind or unassign it like a built-in shortcut. `defaultKeys` uses the same combo syntax as rebinding: one string for every platform, or `{ mac, other }`. Omit it to ship the shortcut unassigned.
+
+The shortcut fires anywhere except while the Command Center is open, including while the user is typing, so choose defaults that a text field or terminal does not need. A plugin installed on several hosts registers the shortcut once per installation; they share one row and one rebinding, and a key press runs only the earliest installation's `onTrigger`. The shortcut is removed when the plugin stops or when the returned function is called.
+
+```ts
+client.addKeyboardShortcut({
+  id: "back",
+  title: "Go back",
+  defaultKeys: { mac: "Cmd+Alt+[", other: "Ctrl+Alt+[" },
+  onTrigger: () => history.back(),
+});
+```
+
+Older apps don't provide `addKeyboardShortcut`; check that it exists before calling it.
+
 ## Lifecycle hooks
 
 Register async handlers with `server.addHook(name, handler)`. See [Hooks](/docs/plugins/hooks) for names, payloads, ordering, errors, and complete examples.

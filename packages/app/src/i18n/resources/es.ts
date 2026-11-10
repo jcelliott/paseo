@@ -3134,6 +3134,7 @@ export const es: TranslationResources = {
         tabsPanes: "Pestañas y paneles",
         layout: "Diseño",
         agentInput: "EntradaAgent",
+        plugins: "Plugins",
       },
       help: {
         openProject: "Abrir proyecto",

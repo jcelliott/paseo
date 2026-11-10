@@ -122,6 +122,7 @@ export type PluginClientRuntime = Pick<
   | "navigation"
   | "getLocation"
   | "onLocationChange"
+  | "addKeyboardShortcut"
 > & { hosts: ReturnType<typeof createPluginHosts> };
 
 // COMPAT(pluginReactNativeEntrypoint): added in v0.13.0, remove after 2027-04-20
@@ -609,6 +610,29 @@ export function runPluginClientBundle(
     addHeaderButton(contribution) {
       if (stopped) throw new Error("Plugin has stopped");
       return trackButton(runtime.addHeaderButton(contribution));
+    },
+    addKeyboardShortcut(contribution) {
+      if (stopped) throw new Error("Plugin has stopped");
+      if (typeof contribution !== "object" || contribution === null) {
+        throw new Error("addKeyboardShortcut takes { id, title, onTrigger }");
+      }
+      const shortcutId = requireId(contribution.id, "keyboard shortcut id");
+      if (!normalizePluginText(contribution.title)) {
+        throw new Error(`Invalid keyboard shortcut: ${shortcutId}`);
+      }
+      if (typeof contribution.onTrigger !== "function") {
+        throw new Error(`Keyboard shortcut ${shortcutId} needs onTrigger`);
+      }
+      const release = runtime.addKeyboardShortcut({ ...contribution, id: shortcutId });
+      let active = true;
+      const remove = () => {
+        if (!active) return;
+        active = false;
+        release();
+        removals.delete(remove);
+      };
+      removals.add(remove);
+      return remove;
     },
     onLocationChange(listener) {
       if (stopped) throw new Error("Plugin has stopped");

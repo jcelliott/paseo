@@ -58,10 +58,12 @@ export type KeyboardActionId =
   | "workspace.pin"
   | "view.toggle.focus"
   | "theme.cycle"
-  | "message-input.action";
+  | "message-input.action"
+  | "plugin.shortcut";
 
 export type KeyboardShortcutPayload =
   | { index: number }
   | { delta: 1 | -1 }
   | { kind: MessageInputKeyboardActionKind }
+  | { bindingId: string }
   | null;

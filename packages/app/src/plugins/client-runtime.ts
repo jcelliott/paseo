@@ -13,6 +13,7 @@ import { createPluginNavigation } from "./navigation";
 import { pluginButtonStore } from "./buttons";
 import { createAppPluginHostNavigation } from "./host-navigation";
 import { displayedLocationStore } from "@/navigation/displayed-location";
+import { pluginShortcutStore } from "./keyboard-shortcuts";
 import type { InstalledPlugin } from "./types";
 import { pluginWorkspaceLayoutSource } from "./workspace-layout";
 
@@ -53,6 +54,12 @@ export function createPluginClientRuntime(
         signal.removeEventListener("abort", unsubscribe);
         unsubscribe();
       };
+    },
+    addKeyboardShortcut(contribution) {
+      return pluginShortcutStore.add(installation.id, {
+        ...contribution,
+        title: installation.i18n.resolve(contribution.title, installation.locale),
+      });
     },
   };
 }

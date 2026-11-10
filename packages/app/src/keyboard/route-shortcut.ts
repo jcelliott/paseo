@@ -33,7 +33,8 @@ export type ShortcutAction =
   | { kind: "open-project-picker" }
   | { kind: "callback"; name: ShortcutCallbackName }
   | { kind: "command-center-toggle"; nextOpen: boolean; tab?: "files" }
-  | { kind: "shortcuts-dialog-toggle"; nextOpen: boolean };
+  | { kind: "shortcuts-dialog-toggle"; nextOpen: boolean }
+  | { kind: "plugin-shortcut"; bindingId: string };
 
 const NONE: ShortcutAction = { kind: "none" };
 
@@ -206,6 +207,10 @@ export function routeKeyboardShortcut(
       return routeWorkspaceNavigateRelative(input.payload, ctx);
     case "message-input.action":
       return routeMessageInputAction(input.payload);
+    case "plugin.shortcut":
+      return input.payload && "bindingId" in input.payload
+        ? { kind: "plugin-shortcut", bindingId: input.payload.bindingId }
+        : NONE;
     case "agent.new":
       return { kind: "open-project-picker" };
     case "settings.toggle":

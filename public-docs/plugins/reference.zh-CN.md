@@ -863,6 +863,23 @@ export default function contribute(client: PluginClientContext) {
 
 较旧的应用不提供这些成员。使用前请检查 `typeof client.onLocationChange === "function"`。
 
+## 键盘快捷键 {#keyboard-shortcuts}
+
+`client.addKeyboardShortcut({ id, title, defaultKeys, onTrigger })` 会在「设置 → 键盘快捷键」和快捷键对话框的「插件」分组中添加一行，用户可以像内置快捷键一样重新绑定或取消分配。`defaultKeys` 使用与重新绑定相同的组合键语法：一个适用于所有平台的字符串，或 `{ mac, other }`。省略它则快捷键默认不分配按键。
+
+除命令中心打开时以外，快捷键在任何地方都会触发，包括用户正在输入时，因此请选择文本框或终端不需要的默认按键。安装在多个主机上的插件会为每个安装注册一次快捷键；它们共用一行和同一个重新绑定，按下按键时只运行最早安装的 `onTrigger`。插件停止或调用返回的函数时，快捷键会被移除。
+
+```ts
+client.addKeyboardShortcut({
+  id: "back",
+  title: "Go back",
+  defaultKeys: { mac: "Cmd+Alt+[", other: "Ctrl+Alt+[" },
+  onTrigger: () => history.back(),
+});
+```
+
+较旧的应用不提供 `addKeyboardShortcut`；调用前请先检查它是否存在。
+
 ## 生命周期钩子 {#lifecycle-hooks}
 
 使用 `server.addHook(name, handler)` 注册异步处理函数。请参阅[钩子](/docs/plugins/hooks)，了解命名、载荷、顺序、错误处理和完整示例。

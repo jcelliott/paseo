@@ -3123,6 +3123,7 @@ export const ru: TranslationResources = {
         tabsPanes: "Вкладки и панели",
         layout: "Макет",
         agentInput: "Ввод для агента",
+        plugins: "Плагины",
       },
       help: {
         openProject: "Открыть проект",
