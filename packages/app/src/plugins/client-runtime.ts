@@ -14,6 +14,7 @@ import { pluginButtonStore } from "./buttons";
 import { createAppPluginHostNavigation } from "./host-navigation";
 import { displayedLocationStore } from "@/navigation/displayed-location";
 import { pluginShortcutStore } from "./keyboard-shortcuts";
+import { draftProviderDefaultStore } from "./draft-provider-defaults";
 import type { InstalledPlugin } from "./types";
 import { pluginWorkspaceLayoutSource } from "./workspace-layout";
 
@@ -60,6 +61,9 @@ export function createPluginClientRuntime(
         ...contribution,
         title: installation.i18n.resolve(contribution.title, installation.locale),
       });
+    },
+    addDraftProviderDefault(contribution) {
+      return draftProviderDefaultStore.add(installation.serverId, contribution.resolve);
     },
   };
 }

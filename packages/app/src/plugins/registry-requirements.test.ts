@@ -52,6 +52,7 @@ function registry(version: string) {
         getLocation: () => ({ pathname: "", serverId: null, workspaceId: null, tab: null }),
         onLocationChange: () => () => {},
         addKeyboardShortcut: () => () => {},
+        addDraftProviderDefault: () => () => {},
       };
     },
   });

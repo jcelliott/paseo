@@ -39,6 +39,33 @@ function bundle(body: string): string {
 }
 
 describe("evaluatePluginClientBundle", () => {
+  it("validates draft provider defaults and releases them when the plugin stops", async () => {
+    let live = 0;
+    const plugin = runPluginClientBundle(
+      { serverId: "test-host", pluginId: "draft-default" },
+      bundle(`plugin.addDraftProviderDefault({ id: "accounts", resolve() { return null; } })`),
+      {
+        ...runtime,
+        addDraftProviderDefault: () => {
+          live++;
+          return () => {
+            live--;
+          };
+        },
+      },
+    );
+    expect(live).toBe(1);
+    await plugin.cleanup();
+    expect(live).toBe(0);
+    expect(() =>
+      runPluginClientBundle(
+        { serverId: "test-host", pluginId: "bad-default" },
+        bundle(`plugin.addDraftProviderDefault({ id: "accounts" })`),
+        runtime,
+      ),
+    ).toThrow("needs resolve");
+  });
+
   it("validates keyboard shortcuts and releases them when the plugin stops", async () => {
     const added: unknown[] = [];
     let live = 0;

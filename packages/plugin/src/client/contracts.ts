@@ -329,6 +329,30 @@ export interface PluginClientContext extends PluginCommandCapabilities, PluginCl
    * that don't collide with typing.
    */
   addKeyboardShortcut(contribution: PluginKeyboardShortcutContribution<PluginText>): PluginCleanup;
+  /**
+   * Chooses the provider a new agent draft on this plugin's host starts with. An explicit provider
+   * (a fork or handoff) still wins, and the user can change it in the draft.
+   */
+  addDraftProviderDefault(contribution: PluginDraftProviderDefaultContribution): PluginCleanup;
+}
+
+/** Where a new agent draft will run. Paths are on the draft's host. */
+export interface PluginDraftContext {
+  readonly serverId: string;
+  readonly cwd: string;
+  /** Root of the project the draft belongs to, also for a worktree; null when no project matches. */
+  readonly projectRootPath: string | null;
+}
+
+export interface PluginDraftProviderDefaultContribution {
+  id: string;
+  /**
+   * The provider id to start the draft with, or null to leave it to Paseo (the last provider the
+   * user picked). Runs whenever the draft's folder changes, so keep it synchronous and fast. A
+   * provider the host does not offer is ignored. To apply new rules, remove and add the default
+   * again.
+   */
+  resolve(draft: PluginDraftContext): string | null;
 }
 
 export interface PluginKeyboardShortcutContribution<Text extends PluginText = string> {

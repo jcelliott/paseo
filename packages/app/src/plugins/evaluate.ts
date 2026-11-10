@@ -123,6 +123,7 @@ export type PluginClientRuntime = Pick<
   | "getLocation"
   | "onLocationChange"
   | "addKeyboardShortcut"
+  | "addDraftProviderDefault"
 > & { hosts: ReturnType<typeof createPluginHosts> };
 
 // COMPAT(pluginReactNativeEntrypoint): added in v0.13.0, remove after 2027-04-20
@@ -624,6 +625,26 @@ export function runPluginClientBundle(
         throw new Error(`Keyboard shortcut ${shortcutId} needs onTrigger`);
       }
       const release = runtime.addKeyboardShortcut({ ...contribution, id: shortcutId });
+      let active = true;
+      const remove = () => {
+        if (!active) return;
+        active = false;
+        release();
+        removals.delete(remove);
+      };
+      removals.add(remove);
+      return remove;
+    },
+    addDraftProviderDefault(contribution) {
+      if (stopped) throw new Error("Plugin has stopped");
+      if (typeof contribution !== "object" || contribution === null) {
+        throw new Error("addDraftProviderDefault takes { id, resolve }");
+      }
+      const defaultId = requireId(contribution.id, "draft provider default id");
+      if (typeof contribution.resolve !== "function") {
+        throw new Error(`Draft provider default ${defaultId} needs resolve`);
+      }
+      const release = runtime.addDraftProviderDefault({ ...contribution, id: defaultId });
       let active = true;
       const remove = () => {
         if (!active) return;

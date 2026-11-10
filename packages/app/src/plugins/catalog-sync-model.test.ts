@@ -185,6 +185,7 @@ function harness() {
         getLocation: () => ({ pathname: "", serverId: null, workspaceId: null, tab: null }),
         onLocationChange: () => () => {},
         addKeyboardShortcut: () => () => {},
+        addDraftProviderDefault: () => () => {},
       };
     },
   });
@@ -743,6 +744,7 @@ function approvalHarness(initial?: Record<string, Record<string, "approved" | "d
         getLocation: () => ({ pathname: "", serverId: null, workspaceId: null, tab: null }),
         onLocationChange: () => () => {},
         addKeyboardShortcut: () => () => {},
+        addDraftProviderDefault: () => () => {},
       };
     },
   });

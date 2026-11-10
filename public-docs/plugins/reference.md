@@ -1143,6 +1143,22 @@ client.addKeyboardShortcut({
 
 Older apps don't provide `addKeyboardShortcut`; check that it exists before calling it.
 
+## Draft provider defaults
+
+`client.addDraftProviderDefault({ id, resolve })` chooses the provider a new agent draft starts with on the plugin's host, for example a work account for every project under one folder. Paseo calls `resolve({ serverId, cwd, projectRootPath })` when the draft opens and whenever its folder changes; `projectRootPath` is the project's root also for a workspace in a worktree. Return a provider id, or `null` to leave the choice to Paseo, which then uses the last provider the user picked.
+
+The default ranks below an explicit provider, such as a fork or a handoff, and above the last-used provider. The user can still pick another provider in the draft, through the provider picker beside the model picker or the model picker itself; choosing another folder resolves the draft again. A provider the host does not offer is ignored. `resolve` must be synchronous: load rules ahead of time, and remove and add the default again when they change.
+
+```ts
+client.addDraftProviderDefault({
+  id: "accounts",
+  resolve: ({ projectRootPath, cwd }) =>
+    (projectRootPath ?? cwd).startsWith("/Users/me/work/") ? "claude-work" : null,
+});
+```
+
+Older apps don't provide `addDraftProviderDefault`; check that it exists before calling it.
+
 ## Lifecycle hooks
 
 Register async handlers with `server.addHook(name, handler)`. See [Hooks](/docs/plugins/hooks) for names, payloads, ordering, errors, and complete examples.

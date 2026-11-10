@@ -17,6 +17,10 @@ import { OptimisticFormPreferences } from "@/create-agent-preferences/optimistic
 import { applyAgentProfilePreferences } from "@/create-agent-preferences/preferences";
 import { useProvidersSnapshot } from "./use-providers-snapshot";
 import {
+  useDraftProviderDefault,
+  withDraftProviderDefault,
+} from "@/plugins/draft-provider-defaults";
+import {
   useFormPreferences,
   mergeProviderPreferences,
   type FormPreferences,
@@ -281,6 +285,19 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
     (resolution.status === "pending" || snapshotIsLoading || selectedProviderIsLoading);
   const isAllModelsLoading = isModelSelectionLoading;
 
+  // A plugin's per-project default stands in for the caller's initial provider when it has none,
+  // so it outranks the last-used provider, and choosing another folder resolves the draft again.
+  const pluginDefaultProvider = useDraftProviderDefault(serverId, workingDir);
+  const resolvedInitialValues = useMemo(
+    () =>
+      withDraftProviderDefault(
+        initialValues,
+        pluginDefaultProvider,
+        snapshotResolvableProviderDefinitionMap,
+      ),
+    [initialValues, pluginDefaultProvider, snapshotResolvableProviderDefinitionMap],
+  );
+
   useEffect(() => {
     dispatch({
       type: "INPUTS_CHANGED",
@@ -289,7 +306,7 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
       isCreateFlow,
       isPreferencesLoading,
       hasSnapshot: snapshotEntries !== undefined,
-      initialValues,
+      initialValues: resolvedInitialValues,
       preferences,
       providerModelsByProvider: snapshotProviderModelsByProvider,
       allowedProviderMap: snapshotResolvableProviderDefinitionMap,
@@ -300,7 +317,7 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
     isCreateFlow,
     isPreferencesLoading,
     snapshotEntries,
-    initialValues,
+    resolvedInitialValues,
     preferences,
     snapshotProviderModelsByProvider,
     snapshotResolvableProviderDefinitionMap,

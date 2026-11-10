@@ -880,6 +880,22 @@ client.addKeyboardShortcut({
 
 较旧的应用不提供 `addKeyboardShortcut`；调用前请先检查它是否存在。
 
+## 草稿 Provider 默认值 {#draft-provider-defaults}
+
+`client.addDraftProviderDefault({ id, resolve })` 用于选择插件所在主机上新 Agent 草稿的初始 Provider，例如让某个文件夹下的所有项目都使用工作账号。Paseo 会在草稿打开时以及其文件夹变化时调用 `resolve({ serverId, cwd, projectRootPath })`；对于位于 worktree 中的工作区，`projectRootPath` 同样是项目的根目录。返回一个 Provider ID，或返回 `null` 把选择留给 Paseo，此时使用用户上次选择的 Provider。
+
+默认值的优先级低于明确指定的 Provider（例如分叉或交接），高于上次使用的 Provider。用户仍可以在草稿中选择其他 Provider：通过模型选择器旁的 Provider 选择器，或模型选择器本身；选择其他文件夹会重新解析草稿。主机不提供的 Provider 会被忽略。`resolve` 必须是同步的：请提前加载规则，规则变化时先移除再重新添加默认值。
+
+```ts
+client.addDraftProviderDefault({
+  id: "accounts",
+  resolve: ({ projectRootPath, cwd }) =>
+    (projectRootPath ?? cwd).startsWith("/Users/me/work/") ? "claude-work" : null,
+});
+```
+
+较旧的应用不提供 `addDraftProviderDefault`；调用前请先检查它是否存在。
+
 ## 生命周期钩子 {#lifecycle-hooks}
 
 使用 `server.addHook(name, handler)` 注册异步处理函数。请参阅[钩子](/docs/plugins/hooks)，了解命名、载荷、顺序、错误处理和完整示例。

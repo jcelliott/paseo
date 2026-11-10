@@ -18,6 +18,8 @@ export type {
   PluginClientNavigation,
   PluginLocation,
   PluginKeyboardShortcutContribution,
+  PluginDraftContext,
+  PluginDraftProviderDefaultContribution,
   PluginSidebarItemProps,
   PluginSidebarViewProps,
   PluginSidebarViewContribution,
