@@ -236,6 +236,10 @@ export interface PaseoWorkspaceHandle {
   /** Top-level keys replace; `null` removes the key. Needs a host with `entityMetadata`. */
   setMetadata(patch: Record<string, JsonValue>): Promise<void>;
   setPinned(pinned: boolean): Promise<{ pinnedAt: string | null }>;
+  /** Clears the workspace's attention, as reading it in the app does. */
+  markRead(): Promise<void>;
+  /** Restores the workspace's attention so it shows as unread again. */
+  markUnread(requestId?: string): Promise<void>;
   setLabel(name: string, options: { assigned: boolean }): Promise<{ labels: string[] }>;
   setBaseBranch(options: {
     baseRef: string;
@@ -1046,6 +1050,8 @@ function createWorkspaceHandleFactory(
         if (current) current = { ...current, metadata };
       },
       setPinned: (pinned) => daemonClient.setWorkspacePinned(id, pinned),
+      markRead: () => daemonClient.clearWorkspaceAttention(id),
+      markUnread: (requestId) => daemonClient.markWorkspaceUnread(id, requestId),
       setLabel: (name, options) =>
         assignWorkspaceLabel({
           client: daemonClient,
