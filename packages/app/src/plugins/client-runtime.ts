@@ -11,6 +11,8 @@ import { createPluginClientStateSource } from "./client-state/source";
 import type { PluginClientRuntime } from "./evaluate";
 import { createPluginNavigation } from "./navigation";
 import { pluginButtonStore } from "./buttons";
+import { createAppPluginHostNavigation } from "./host-navigation";
+import { displayedLocationStore } from "@/navigation/displayed-location";
 import type { InstalledPlugin } from "./types";
 import { pluginWorkspaceLayoutSource } from "./workspace-layout";
 
@@ -40,6 +42,18 @@ export function createPluginClientRuntime(
     },
     subscribe: (contract, input, onEvent, options) =>
       subscribePluginRpc(contract, installation.subscribe, input, onEvent, options),
+    navigation: createAppPluginHostNavigation(installation.serverId),
+    getLocation: displayedLocationStore.getSnapshot,
+    onLocationChange(listener) {
+      const { signal } = installation.lifetime;
+      if (signal.aborted) return () => undefined;
+      const unsubscribe = displayedLocationStore.subscribe(listener);
+      signal.addEventListener("abort", unsubscribe, { once: true });
+      return () => {
+        signal.removeEventListener("abort", unsubscribe);
+        unsubscribe();
+      };
+    },
   };
 }
 

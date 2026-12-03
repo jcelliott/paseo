@@ -837,6 +837,32 @@ export default function contribute(client: PluginClientContext) {
 
 处理函数接收 `PluginCommandCapabilities`（`paseo`、`rpc`、`openScreen`、`composers`、`openSettings`）、`navigation.openAgent`、`navigation.openWorkspace` 以及 `event: { type: "opened", notificationId, data }`。注册 `onNotificationOpen` 后，该处理函数会接管此插件的所有通知点击。通过通知点击冷启动应用时，Paseo 会等待目标主机的插件目录加载完成后再调用你的处理函数；若插件未注册处理函数、所有已注册处理函数均抛出错误，或目录未能在时限内加载完成，Paseo 会回退到通知的声明式 `open` 目标。完整示例见 `plugin-examples/notifications`。
 
+## 导航与位置 {#navigation-and-location}
+
+`client.navigation` 可以在客户端入口的任何地方打开 Agent、工作区，以及（在 Electron 上）浏览器。它提供与屏幕和面板收到的相同的 `openAgent`、`openWorkspace` 和 `openBrowser` 函数，目标默认是插件所在的主机。
+
+`client.getLocation()` 返回应用当前显示的位置，`client.onLocationChange(listener)` 会在每次位置稳定变化后调用一次监听器，包括插件自身引起的变化。两者报告的都是所有已连接主机上的位置，因此安装在多个主机上的插件，每个安装都会看到相同的变化。插件停止时监听器随之停止；返回的函数可以提前停止它。
+
+```ts
+import type { PluginClientContext, PluginLocation } from "@getpaseo/plugin/client";
+
+export default function contribute(client: PluginClientContext) {
+  const visited: PluginLocation[] = [];
+  return client.onLocationChange((location) => {
+    if (location.workspaceId) visited.push(location);
+  });
+}
+```
+
+| 字段          | 值                                                                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pathname`    | 当前路由。                                                                                                                                           |
+| `serverId`    | 主机路由所属的主机，否则为 `null`。                                                                                                                  |
+| `workspaceId` | 工作区路由上的工作区，否则为 `null`。                                                                                                                |
+| `tab`         | 该工作区中显示的标签页的 `{ id, kind }`：手机上覆盖工作区的面板，否则为聚焦窗格的标签页。`id` 就是 `workspaceLayout(workspaceId).focus` 接受的参数。 |
+
+较旧的应用不提供这些成员。使用前请检查 `typeof client.onLocationChange === "function"`。
+
 ## 生命周期钩子 {#lifecycle-hooks}
 
 使用 `server.addHook(name, handler)` 注册异步处理函数。请参阅[钩子](/docs/plugins/hooks)，了解命名、载荷、顺序、错误处理和完整示例。

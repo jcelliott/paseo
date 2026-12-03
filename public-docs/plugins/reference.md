@@ -1100,6 +1100,32 @@ export default function contribute(client: PluginClientContext) {
 
 The handler receives `PluginCommandCapabilities` (`paseo`, `rpc`, `openScreen`, `composers`, `openSettings`), `navigation.openAgent`, `navigation.openWorkspace`, and `event: { type: "opened", notificationId, data }`. Registering `onNotificationOpen` takes ownership of all notification taps for that plugin. On cold launch from a notification tap, Paseo waits for the target host's plugin catalog to finish loading before invoking your handler; if the plugin has no registered handler, every registered handler throws, or the catalog cannot load in time, Paseo falls back to the notification's declarative `open` target. See `plugin-examples/notifications`.
 
+## Navigation and location
+
+`client.navigation` opens agents, workspaces and, on Electron, browsers from anywhere in a client entry. It has the same `openAgent`, `openWorkspace` and `openBrowser` functions that screens and panels receive, with targets defaulting to the plugin's host.
+
+`client.getLocation()` returns what the app is showing, and `client.onLocationChange(listener)` calls the listener once for each settled change, including changes the plugin causes itself. Both report the location across every connected host, so a plugin installed on several hosts sees the same changes in each installation. The listener stops when the plugin stops; the returned function stops it earlier.
+
+```ts
+import type { PluginClientContext, PluginLocation } from "@getpaseo/plugin/client";
+
+export default function contribute(client: PluginClientContext) {
+  const visited: PluginLocation[] = [];
+  return client.onLocationChange((location) => {
+    if (location.workspaceId) visited.push(location);
+  });
+}
+```
+
+| Field         | Value                                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pathname`    | The route.                                                                                                                                                                |
+| `serverId`    | The host of a host route, otherwise `null`.                                                                                                                               |
+| `workspaceId` | The workspace on a workspace route, otherwise `null`.                                                                                                                     |
+| `tab`         | `{ id, kind }` of the tab shown in that workspace: a sheet covering it on phones, else the focused pane's tab. `id` is what `workspaceLayout(workspaceId).focus` accepts. |
+
+Older apps don't provide these members. Check `typeof client.onLocationChange === "function"` before using them.
+
 ## Lifecycle hooks
 
 Register async handlers with `server.addHook(name, handler)`. See [Hooks](/docs/plugins/hooks) for names, payloads, ordering, errors, and complete examples.

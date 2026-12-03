@@ -39,6 +39,39 @@ function bundle(body: string): string {
 }
 
 describe("evaluatePluginClientBundle", () => {
+  it("stops location listeners when the plugin stops, and rejects new ones", async () => {
+    let subscribed = 0;
+    const plugin = runPluginClientBundle(
+      { serverId: "test-host", pluginId: "location" },
+      `(function(require) {
+        const module = { exports: {} };
+        module.exports.default = function(plugin) {
+          plugin.onLocationChange(function() {});
+          globalThis.__locationPlugin = plugin;
+          return function() {};
+        };
+        return module.exports;
+      })`,
+      {
+        ...runtime,
+        onLocationChange: () => {
+          subscribed++;
+          return () => {
+            subscribed--;
+          };
+        },
+      },
+    );
+    const context = (globalThis as { __locationPlugin?: { onLocationChange(l: () => void): void } })
+      .__locationPlugin;
+    expect(subscribed).toBe(1);
+    await plugin.cleanup();
+    expect(subscribed).toBe(0);
+    const noop = () => undefined;
+    expect(() => context?.onLocationChange(noop)).toThrow("Plugin has stopped");
+    delete (globalThis as { __locationPlugin?: unknown }).__locationPlugin;
+  });
+
   it("releases button registrations when client setup throws", () => {
     let active = 0;
     function addButton() {

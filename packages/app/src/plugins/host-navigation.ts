@@ -11,27 +11,30 @@ import { createWorkspaceBrowser } from "@/desktop/browser/store";
 import { createPluginHostNavigation } from "./host-navigation-model";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 
+/** Navigation bound to the app's stores, defaulting targets to `serverId`. */
+export function createAppPluginHostNavigation(
+  serverId: string,
+): NonNullable<PluginSurfaceProps["navigation"]> {
+  return createPluginHostNavigation(serverId, {
+    browserAvailable: getIsElectron(),
+    isHostRegistered: (targetServerId) =>
+      getHostRuntimeStore()
+        .getHosts()
+        .some((host) => host.serverId === targetServerId),
+    openAgent: navigateToAgent,
+    openWorkspace: navigateToWorkspace,
+    createBrowser: createWorkspaceBrowser,
+    focusHost: (targetServerId) => useSidebarViewStore.getState().focusHost(targetServerId),
+    resolveWorkspace: ({ serverId: targetServerId, workspaceId }) =>
+      resolveWorkspaceMapKeyByIdentity({
+        workspaces: useSessionStore.getState().sessions[targetServerId]?.workspaces,
+        workspaceId,
+      }),
+  });
+}
+
 export function usePluginHostNavigation(
   serverId: string,
 ): NonNullable<PluginSurfaceProps["navigation"]> {
-  return useMemo(
-    () =>
-      createPluginHostNavigation(serverId, {
-        browserAvailable: getIsElectron(),
-        isHostRegistered: (targetServerId) =>
-          getHostRuntimeStore()
-            .getHosts()
-            .some((host) => host.serverId === targetServerId),
-        openAgent: navigateToAgent,
-        openWorkspace: navigateToWorkspace,
-        createBrowser: createWorkspaceBrowser,
-        focusHost: (targetServerId) => useSidebarViewStore.getState().focusHost(targetServerId),
-        resolveWorkspace: ({ serverId: targetServerId, workspaceId }) =>
-          resolveWorkspaceMapKeyByIdentity({
-            workspaces: useSessionStore.getState().sessions[targetServerId]?.workspaces,
-            workspaceId,
-          }),
-      }),
-    [serverId],
-  );
+  return useMemo(() => createAppPluginHostNavigation(serverId), [serverId]);
 }

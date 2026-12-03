@@ -77,6 +77,20 @@ interface PluginNavigableHostProps extends PluginHostProps {
   };
 }
 
+/** Client-owned navigation. Targets default to the plugin's host when `serverId` is omitted. */
+export type PluginClientNavigation = NonNullable<PluginNavigableHostProps["navigation"]>;
+
+/**
+ * What the app is showing. `serverId` is the host of any host route; `workspaceId` and `tab` are
+ * set on a workspace route. `tab.id` is what `workspaceLayout(workspaceId).focus` takes.
+ */
+export interface PluginLocation {
+  readonly pathname: string;
+  readonly serverId: string | null;
+  readonly workspaceId: string | null;
+  readonly tab: { readonly id: string; readonly kind: string } | null;
+}
+
 /** String keys and values: params travel in the screen's URL. */
 export type PluginScreenParams = Record<string, string>;
 
@@ -301,6 +315,14 @@ export interface PluginClientContext extends PluginCommandCapabilities, PluginCl
     onEvent: (event: ZodOutput<EventSchema>) => void,
     options?: PluginSubscribeOptions,
   ): PluginSubscriptionHandle;
+  readonly navigation: PluginClientNavigation;
+  /** The location the app is showing now, across every connected host. */
+  getLocation(): PluginLocation;
+  /**
+   * Calls `listener` once for each settled change of location, across every connected host,
+   * including changes the plugin causes itself. Stops when the plugin stops.
+   */
+  onLocationChange(listener: (location: PluginLocation) => void): PluginCleanup;
 }
 
 export type PluginClientContribution = (client: PluginClientContext) => PluginCleanup;

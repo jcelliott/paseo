@@ -15,6 +15,8 @@ export type {
   PluginScreenParams,
   PluginOpenScreenInput,
   PluginScreenLocation,
+  PluginClientNavigation,
+  PluginLocation,
   PluginSidebarItemProps,
   PluginSidebarViewProps,
   PluginSidebarViewContribution,

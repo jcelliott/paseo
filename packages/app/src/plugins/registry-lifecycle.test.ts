@@ -72,6 +72,9 @@ function registry(
         subscribe: () => {
           throw new Error("Subscriptions are not used here");
         },
+        navigation: { openAgent() {}, openWorkspace() {} },
+        getLocation: () => ({ pathname: "", serverId: null, workspaceId: null, tab: null }),
+        onLocationChange: () => () => {},
       };
     },
   });

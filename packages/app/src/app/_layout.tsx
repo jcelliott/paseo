@@ -90,6 +90,7 @@ import {
   type StartupBlocker,
 } from "@/navigation/host-runtime-bootstrap";
 import { registerWorkspaceRouteNavigationRef } from "@/navigation/workspace-route-navigation";
+import { DisplayedLocationBridge } from "@/navigation/displayed-location";
 import {
   useSettingsRouteEntry,
   useSettingsSidebarPresentation,
@@ -961,6 +962,7 @@ function AppShell() {
         <AgentNavigationListener />
         <AppWithSidebar>
           <WorkspaceRouteNavigationBridge />
+          <DisplayedLocationBridge />
           <RootStack />
         </AppWithSidebar>
       </HorizontalScrollProvider>

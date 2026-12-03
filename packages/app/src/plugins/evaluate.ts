@@ -119,6 +119,9 @@ export type PluginClientRuntime = Pick<
   | "subscribe"
   | "addComposerPill"
   | "addHeaderButton"
+  | "navigation"
+  | "getLocation"
+  | "onLocationChange"
 > & { hosts: ReturnType<typeof createPluginHosts> };
 
 // COMPAT(pluginReactNativeEntrypoint): added in v0.13.0, remove after 2027-04-20
@@ -606,6 +609,20 @@ export function runPluginClientBundle(
     addHeaderButton(contribution) {
       if (stopped) throw new Error("Plugin has stopped");
       return trackButton(runtime.addHeaderButton(contribution));
+    },
+    onLocationChange(listener) {
+      if (stopped) throw new Error("Plugin has stopped");
+      if (typeof listener !== "function") throw new Error("onLocationChange takes a function");
+      const unsubscribe = runtime.onLocationChange(listener);
+      let active = true;
+      const remove = () => {
+        if (!active) return;
+        active = false;
+        unsubscribe();
+        removals.delete(remove);
+      };
+      removals.add(remove);
+      return remove;
     },
   };
   const runtimeRequire = (name: string): unknown => {
